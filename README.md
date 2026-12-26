@@ -131,6 +131,7 @@ main.py      应用入口
 ## 致谢
 
 - README 的排版思路参考了 [Ray-lea/Argus](https://github.com/Ray-lea/Argus)。本项目为 Python + PySide6 的独立实现，与该项目的代码无关。
+- 软件界面设计参考了 [i-han9/PureTune](https://github.com/i-han9/PureTune)，感谢作者提供的界面设计灵感。
 - 感谢所有使用、反馈和帮助改进咚咚游戏助手的人。
 
 ---
