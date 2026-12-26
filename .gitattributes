@@ -1,6 +1,6 @@
 # 统一换行符，避免 CRLF/LF 在 Git 中反复转换
 * text=auto
-*.py text eol=lf
+*.py text eol=lf linguist-language=Python
 *.qss text eol=lf
 *.json text eol=lf
 *.md text eol=lf
