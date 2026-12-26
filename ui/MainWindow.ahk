@@ -30,7 +30,7 @@ class MainWindow {
         title := this.gui.Add("Text", "x20 y15 w500 h30 c" t["text"] " Background" t["bg"], "冬雨游戏助手")
         title.SetFont(t["fontSizeTitle"] " Bold c" t["text"], t["fontName"])
 
-        version := this.gui.Add("Text", "x710 y22 w100 h20 Right c" t["muted"] " Background" t["bg"], "v1.0")
+        version := this.gui.Add("Text", "x710 y22 w100 h20 Right c" t["muted"] " Background" t["bg"], "v0.0.1")
         version.SetFont("s8 c" t["muted"], t["fontName"])
 
         this.gui.Add("Text", "x20 y52 w790 h1 Background" t["line"], "")

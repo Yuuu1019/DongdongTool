@@ -17,7 +17,7 @@ class AboutDialog {
         name2.SetFont("s10 c" t["muted"], t["fontName"])
 
         ; 版本
-        ver := dlg.Add("Text", "x0 y105 w460 h22 Center c" t["text"], "版本 v1.0.0")
+        ver := dlg.Add("Text", "x0 y105 w460 h22 Center c" t["text"], "版本 v0.0.1")
         ver.SetFont("s9 c" t["text"], t["fontName"])
 
         ; 分隔线

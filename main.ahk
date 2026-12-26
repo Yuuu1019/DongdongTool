@@ -1,8 +1,8 @@
 ;@Ahk2Exe-SetMainIcon res\raincloud.ico
 ;@Ahk2Exe-SetCompanyName 小雨
 ;@Ahk2Exe-SetProductName 冬雨游戏助手
-;@Ahk2Exe-SetFileVersion 1.0.0.0
-;@Ahk2Exe-SetProductVersion 1.0.0.0
+;@Ahk2Exe-SetFileVersion 0.0.1.0
+;@Ahk2Exe-SetProductVersion 0.0.1.0
 ;@Ahk2Exe-SetCopyright Copyright (C) 2025 小雨
 ;@Ahk2Exe-SetDescription 冬雨游戏助手 - 游戏环境切换器
 ;@Ahk2Exe-SetInternalName DongyuGameHelper
