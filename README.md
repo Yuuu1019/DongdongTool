@@ -122,6 +122,8 @@ main.py      应用入口
 
 发现 bug 或有想法，欢迎到 [Issues](https://github.com/Yuuu1019/DongdongTool/issues) 反馈；提交 Issue 时附上复现步骤、系统版本和相关日志会更快定位。Pull Request 也欢迎，请保持改动聚焦、遵守现有 Python/PySide6 结构，并保留原作者署名。
 
+也可以加入 **QQ 交流群：1139280186**，交流使用经验、反馈问题。
+
 ## 许可证与署名
 
 本项目采用 **MIT License**，详见 [LICENSE](LICENSE)。
