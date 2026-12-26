@@ -1,0 +1,967 @@
+/* ══════════════════════════════════════════════════════════
+   咚咚游戏助手 - 统一主题（v3 · 第 198 轮视觉重做）
+   ──────────────────────────────────────────────────────────
+   ★ 本文件的 `$XXX` 是设计令牌占位符，由 ui/theme.py 注入。
+     不要在 QSS 里写死颜色/圆角/字号，改 ui/theme.py 即可全站生效。
+     新增规则请优先复用已有 token：
+       背景   $BG_APP $BG_SIDEBAR $BG_CARD $BG_CARD_HOVER $BG_INPUT
+       描边   $BORDER $BORDER_SOFT $BORDER_HOVER $BORDER_FOCUS $DIVIDER
+       文字   $TEXT $TEXT_MUTED $TEXT_DIM $TEXT_DISABLED
+       强调   $ACCENT $ACCENT_HOVER $ACCENT_PRESS $ACCENT_SOFT $ACCENT_LINE
+              $ACCENT_TEXT $ACCENT_ON
+       语义   $OK $OK_ON $WARN $WARN_ON $DANGER $DANGER_ON
+     卡片/侧栏/对话框的玻璃透明底由 core/glass.py 的 glass_qss 追加覆盖，
+     三档（关/标准/强）只改透明度与背景模糊，不改这里的结构。
+   ══════════════════════════════════════════════════════════ */
+
+/* ═══════════ 全局 ═══════════ */
+QMainWindow {
+    background-color: $BG_APP;
+}
+
+QWidget {
+    color: $TEXT;
+    font-family: $FONT_FAMILY;
+    font-size: $FS_BODY;
+}
+
+QLabel {
+    background: transparent;
+}
+
+#CentralRoot {
+    /* 外壳背景（三段渐变 + 模糊）由 _AmbientRoot.paintEvent 画，必须透明 */
+    background: transparent;
+}
+
+QToolTip {
+    background-color: $BG_CARD;
+    color: $TEXT;
+    border: 1px solid $BORDER;
+    border-radius: $R_INNER;
+    padding: 6px 10px;
+    font-size: $FS_SMALL;
+}
+
+/* ═══════════ 自定义标题栏 ═══════════ */
+#TitleBar {
+    background-color: transparent;
+    border: none;
+}
+
+#TitleBarControls {
+    background-color: $BG_CARD;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: 16px;
+}
+
+QPushButton#TitleBarBtn {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    color: $TEXT_MUTED;
+    padding: 0;
+    min-height: 0;
+}
+
+QPushButton#TitleBarBtn:hover {
+    background-color: $BG_CARD_HOVER;
+    color: $TEXT;
+}
+
+QPushButton#TitleBarBtn:pressed {
+    background-color: $BORDER_SOFT;
+}
+
+QPushButton#TitleBarCloseBtn {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    color: $TEXT_MUTED;
+    padding: 0;
+    min-height: 0;
+}
+
+QPushButton#TitleBarCloseBtn:hover {
+    background-color: $DANGER;
+    color: $DANGER_ON;
+}
+
+QPushButton#TitleBarCloseBtn:pressed {
+    background-color: $DANGER;
+    color: $DANGER_ON;
+}
+
+/* ═══════════ 左侧边栏 ═══════════ */
+#Sidebar {
+    /* 第 203 轮：底色/圆角全部交给 ui/nav_bar.py Sidebar.paintEvent 自绘；
+       QSS 若再给 background-color，方角矩形会盖掉圆角（玻璃关掉时成直角方块） */
+    background: transparent;
+    border: none;
+}
+
+QLabel#BrandTitle {
+    font-size: 14px;
+    font-weight: bold;
+    color: $TEXT;
+}
+
+QLabel#BrandSub {
+    font-size: 10px;
+    color: $TEXT_DIM;
+    letter-spacing: 0.6px;
+}
+
+QLabel#NavSection {
+    font-size: 11px;
+    color: $TEXT_DIM;
+    padding-left: 12px;
+}
+
+/* 导航项行高：QSS min/max-height 算内容高，控件最终高度 = 38 + 上下描边 2 = 40，
+   必须与 ui/nav_bar.NAV_ITEM_H 一致（test_sidebar_layout 锁定）。 */
+QPushButton#NavItem {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: $TEXT_MUTED;
+    font-size: 13px;
+    text-align: left;
+    padding: 0 10px 0 42px;
+    min-height: 38px;
+    max-height: 38px;
+}
+
+QPushButton#NavItem:hover {
+    background-color: $BG_CARD_HOVER;
+    color: $TEXT;
+}
+
+QPushButton#NavItem:checked {
+    background-color: $BG_CARD_HOVER;
+    border: 1px solid $BORDER;
+    color: $TEXT;
+    font-weight: bold;
+}
+
+QLabel#ThemeLabel {
+    font-size: 11px;
+    color: $TEXT_DIM;
+}
+
+/* ═══════════ 页面容器 ═══════════ */
+#ContentArea {
+    /* 必须透明：否则会盖住外壳的三段渐变与模糊背景 */
+    background: transparent;
+}
+
+#PageHolder, #PageColumn {
+    background: transparent;
+}
+
+QLabel#PageTitle {
+    font-size: $FS_TITLE;
+    font-weight: bold;
+    color: $TEXT;
+    letter-spacing: 0.2px;
+}
+
+QLabel#PageSubtitle {
+    font-size: $FS_SMALL;
+    color: $TEXT_MUTED;
+    letter-spacing: 0.2px;
+}
+
+/* ═══════════ 卡片 ═══════════ */
+QFrame#Card {
+    /* 无实线边框：上亮下淡的同色系极柔渐变，靠底色差与背景分层 */
+    background-color: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+        stop:0 $CARD_TOP, stop:1 $BG_CARD);
+    border: none;
+    border-radius: $R_CARD;
+}
+
+QFrame#SubCard {
+    background-color: $BG_CARD_HOVER;
+    border: none;
+    border-radius: $R_INNER;
+}
+
+QFrame#SubCard:hover {
+    background-color: $BG_CARD_HOVER;
+    border: none;
+}
+
+QFrame#WarningCard {
+    background-color: $WARN_CARD_BG;
+    border: none;
+    border-radius: $R_CARD;
+}
+
+QFrame#ConfirmCard {
+    background: transparent;
+    border: none;
+}
+
+QFrame#HLine {
+    background-color: $DIVIDER;
+    border: none;
+    max-height: 1px;
+}
+
+/* ═══════════ 文本层级 ═══════════ */
+QLabel#CardTitle {
+    font-size: $FS_CARD_TITLE;
+    font-weight: bold;
+    color: $TEXT;
+    letter-spacing: 0.1px;
+}
+
+QLabel#DialogTitle {
+    font-size: 18px;
+    font-weight: bold;
+    color: $TEXT;
+}
+
+QLabel#DialogSubtitle {
+    color: $TEXT_MUTED;
+    font-size: $FS_SMALL;
+}
+
+QLabel#StatusText {
+    color: $TEXT;
+    font-size: $FS_SMALL;
+}
+
+QLabel#HintText {
+    color: $TEXT_DIM;
+    font-size: $FS_SMALL;
+}
+
+QLabel#ConfirmText {
+    color: $TEXT;
+    font-size: $FS_BODY;
+}
+
+QLabel#InstantTip {
+    background-color: $BG_CARD_HOVER;
+    color: $TEXT;
+    border: 1px solid $BORDER;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: $FS_TINY;
+}
+
+QLabel#AdviceText {
+    color: $TEXT_MUTED;
+    font-size: $FS_TINY;
+}
+
+QLabel#FormLabel {
+    color: $TEXT_MUTED;
+    font-size: $FS_SMALL;
+}
+
+/* 主题卡片内的文字（由 _ThemeCard 自定义绘制） */
+QLabel#ThemeCardName {
+    color: $TEXT;
+    font-size: $FS_SMALL;
+    font-weight: bold;
+    background: transparent;
+}
+
+QLabel#ThemeCardSub {
+    color: $TEXT_DIM;
+    font-size: 10px;
+    background: transparent;
+}
+
+/* ═══════════ 按钮 ═══════════ */
+QPushButton {
+    background-color: $BG_BTN;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_BTN;
+    padding: 6px 16px;
+    color: $TEXT;
+    font-size: $FS_SMALL;
+    min-height: 20px;
+}
+
+QPushButton:hover {
+    background-color: $BG_BTN_HOVER;
+    border-color: $BORDER;
+}
+
+QPushButton:pressed {
+    background-color: $BG_CARD_HOVER;
+    border-color: $BORDER_SOFT;
+}
+
+QPushButton:focus {
+    border-color: $BORDER_FOCUS;
+    outline: none;
+}
+
+QPushButton:disabled {
+    background-color: $BG_DISABLED;
+    color: $TEXT_DISABLED;
+    border-color: $BORDER_DISABLED;
+}
+
+QPushButton:checked {
+    background-color: $ACCENT_SOFT;
+    border-color: $ACCENT_LINE;
+    color: $ACCENT_TEXT;
+    font-weight: bold;
+}
+
+QPushButton#PrimaryButton {
+    background-color: $ACCENT;
+    color: $ACCENT_ON;
+    border: 1px solid $ACCENT;
+    border-radius: $R_BTN;
+    padding-left: 20px;
+    padding-right: 20px;
+    font-weight: bold;
+}
+
+QPushButton#PrimaryButton:hover {
+    background-color: $ACCENT_HOVER;
+    border-color: $ACCENT_HOVER;
+    color: $ACCENT_ON;
+}
+
+QPushButton#PrimaryButton:pressed {
+    background-color: $ACCENT_PRESS;
+    border-color: $ACCENT_PRESS;
+    color: $ACCENT_ON;
+}
+
+QPushButton#PrimaryButton:disabled {
+    background-color: $BG_DISABLED;
+    color: $TEXT_DISABLED;
+    border-color: $BORDER_DISABLED;
+}
+
+QPushButton#DangerButton {
+    background-color: transparent;
+    color: $DANGER;
+    border: 1px solid $DANGER_LINE;
+}
+
+QPushButton#DangerButton:hover {
+    background-color: $DANGER_HOVER_BG;
+    border-color: $DANGER_HOVER_LINE;
+    color: $DANGER_TEXT_HOVER;
+}
+
+QPushButton#DangerButton:disabled {
+    background-color: transparent;
+    color: $TEXT_DISABLED;
+    border-color: $BORDER_DISABLED;
+}
+
+QPushButton#DialogAction {
+    min-width: 88px;
+}
+
+QPushButton#RowAction {
+    padding: 2px 6px;
+    min-width: 0;
+    font-size: 12px;
+}
+
+/* 玻璃强度分段控件已改为自绘胶囊组件 ui/widgets.PillSegmented（第 204 轮），
+   不再使用 QPushButton#GlassSeg 的独立方块样式。 */
+
+/* ═══════════ 输入框 ═══════════ */
+QLineEdit, QSpinBox, QDoubleSpinBox {
+    background-color: $BG_INPUT;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INPUT;
+    padding: 6px 10px;
+    font-size: $FS_SMALL;
+    color: $TEXT;
+    min-height: 20px;
+    selection-background-color: $SELECTION_BG;
+    selection-color: $ACCENT_TEXT;
+}
+
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover {
+    border-color: $BORDER_HOVER;
+}
+
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus {
+    border-color: $BORDER_FOCUS;
+}
+
+QLineEdit:disabled, QSpinBox:disabled {
+    background-color: $BG_DISABLED;
+    color: $TEXT_DISABLED;
+}
+
+/* ═══════════ 下拉框 ═══════════ */
+QComboBox {
+    background-color: $BG_INPUT;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INPUT;
+    padding: 6px 10px;
+    font-size: $FS_SMALL;
+    color: $TEXT;
+    min-height: 20px;
+}
+
+QComboBox:hover {
+    border-color: $BORDER_HOVER;
+}
+
+QComboBox:focus, QComboBox:on {
+    border-color: $BORDER_FOCUS;
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    width: 24px;
+    border: none;
+    background: transparent;
+}
+
+QComboBox::down-arrow {
+    image: none;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid $TEXT_MUTED;
+    margin-right: 6px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: $BG_CARD;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INNER;
+    selection-background-color: $ACCENT_SOFT;
+    selection-color: $ACCENT_TEXT;
+    padding: 4px;
+    outline: none;
+    color: $TEXT;
+}
+
+QComboBox QAbstractItemView::item {
+    padding: 6px 10px;
+    border-radius: $R_BTN;
+    min-height: 20px;
+}
+
+QComboBox QAbstractItemView::item:hover {
+    background-color: $BG_CARD_HOVER;
+}
+
+QComboBox QAbstractItemView::item:selected {
+    background-color: $ACCENT_SOFT;
+    color: $ACCENT_TEXT;
+}
+
+/* ═══════════ 列表 ═══════════ */
+QListWidget {
+    background-color: $BG_INPUT;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INNER;
+    font-size: $FS_BODY;
+    padding: 4px;
+    outline: none;
+    color: $TEXT;
+}
+
+QListWidget::item {
+    padding: 0;
+    border-radius: $R_BTN;
+    color: $TEXT;
+}
+
+QListWidget::item:selected {
+    background-color: $ACCENT_SOFT;
+    color: $ACCENT_TEXT;
+}
+
+QListWidget::item:hover {
+    background-color: $BG_CARD_HOVER;
+}
+
+QListWidget::item:selected:hover {
+    background-color: $ACCENT_SOFT;
+    color: $ACCENT_TEXT;
+}
+
+/* ═══════════ 复选框 ═══════════ */
+QCheckBox {
+    color: $TEXT;
+    font-size: $FS_SMALL;
+    spacing: 8px;
+}
+
+QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    border: 1.5px solid $BORDER_HOVER;
+    background-color: transparent;
+}
+
+QCheckBox::indicator:hover {
+    border-color: $ACCENT;
+}
+
+QCheckBox::indicator:checked {
+    background-color: $ACCENT;
+    border-color: $ACCENT;
+    image: url($CHECK_ICON);
+}
+
+QCheckBox::indicator:disabled {
+    border-color: $BORDER_DISABLED;
+}
+
+/* ═══════════ 滑块（数字振动等） ═══════════ */
+QSlider {
+    min-height: 22px;
+}
+
+QSlider::groove:horizontal {
+    height: 5px;
+    background-color: $BORDER;
+    border: none;
+    border-radius: 2px;
+}
+
+QSlider::sub-page:horizontal {
+    background-color: $ACCENT;
+    border-radius: 2px;
+}
+
+QSlider::add-page:horizontal {
+    background-color: $BORDER;
+    border-radius: 2px;
+}
+
+QSlider::handle:horizontal {
+    width: 14px;
+    height: 14px;
+    margin: -5px 0;
+    border-radius: 7px;
+    background-color: $BG_CARD;
+    border: 2px solid $ACCENT;
+}
+
+QSlider::handle:horizontal:hover {
+    border-color: $ACCENT_HOVER;
+}
+
+QSlider::handle:horizontal:disabled {
+    border-color: $BORDER_DISABLED;
+    background-color: $BG_INPUT;
+}
+
+/* ═══════════ 进度条 ═══════════ */
+QProgressBar {
+    background-color: $BG_INPUT;
+    border: none;
+    border-radius: 5px;
+    height: 8px;
+    text-align: center;
+    color: transparent;
+}
+
+QProgressBar::chunk {
+    background-color: $ACCENT;
+    border-radius: 5px;
+}
+
+/* ═══════════ 文本编辑器 ═══════════ */
+QPlainTextEdit {
+    background-color: $BG_EDITOR;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INNER;
+    color: $TEXT;
+    padding: 8px;
+    selection-background-color: $SELECTION_BG;
+    selection-color: $ACCENT_TEXT;
+}
+
+QTextEdit {
+    background-color: $BG_EDITOR;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INNER;
+    color: $TEXT;
+    padding: 12px;
+    selection-background-color: $SELECTION_BG;
+    selection-color: $ACCENT_TEXT;
+}
+
+/* ═══════════ 对话框 ═══════════ */
+QDialog {
+    background-color: $BG_APP;
+}
+
+QFormLayout QLabel {
+    color: $TEXT_MUTED;
+    font-size: $FS_SMALL;
+}
+
+QMessageBox {
+    background-color: $BG_CARD;
+}
+
+QMessageBox QLabel {
+    color: $TEXT;
+    font-size: $FS_BODY;
+}
+
+QMessageBox QPushButton {
+    min-width: 76px;
+}
+
+/* ═══════════ 滚动条 ═══════════ */
+QScrollBar:vertical {
+    background: transparent;
+    width: 8px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background: $SCROLL_HANDLE;
+    border-radius: 4px;
+    min-height: 32px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: $SCROLL_HANDLE_HOVER;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: transparent;
+}
+
+QScrollBar:horizontal {
+    background: transparent;
+    height: 8px;
+    margin: 2px;
+}
+
+QScrollBar::handle:horizontal {
+    background: $SCROLL_HANDLE;
+    border-radius: 4px;
+    min-width: 32px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background: $SCROLL_HANDLE_HOVER;
+}
+
+QScrollBar::add-line:horizontal,
+QScrollBar::sub-line:horizontal {
+    width: 0;
+}
+
+QScrollBar::add-page:horizontal,
+QScrollBar::sub-page:horizontal {
+    background: transparent;
+}
+
+/* ═══════════ 滚动区 ═══════════ */
+QScrollArea {
+    background: transparent;
+    border: none;
+}
+
+QScrollArea > QWidget > QWidget {
+    background: transparent;
+}
+
+/* ═══════════ 右键菜单 ═══════════ */
+QMenu {
+    background-color: $BG_CARD;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INNER;
+    padding: 6px;
+    color: $TEXT;
+}
+
+QMenu::item {
+    padding: 8px 28px 8px 16px;
+    border-radius: 8px;
+    color: $TEXT;
+    min-width: 140px;
+}
+
+QMenu::item:selected {
+    background-color: $ACCENT_SOFT;
+    color: $ACCENT_TEXT;
+}
+
+QMenu::item:disabled {
+    color: $TEXT_DIM;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: $DIVIDER;
+    margin: 4px 8px;
+}
+
+QMenu::icon {
+    padding-left: 8px;
+}
+
+/* ═══════════ 实用工具卡片 ═══════════ */
+QFrame#ToolCard {
+    background-color: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+        stop:0 $CARD_TOP, stop:1 $BG_CARD);
+    border: none;
+    border-radius: $R_CARD;
+}
+
+QFrame#ToolCard:hover {
+    background-color: $BG_CARD_HOVER;
+    border: none;
+}
+
+QLabel#ToolCardTitle {
+    font-size: $FS_CARD_TITLE;
+    font-weight: bold;
+    color: $TEXT;
+}
+
+QLabel#ToolCardSubtitle {
+    font-size: $FS_SMALL;
+    color: $TEXT_MUTED;
+}
+
+QLabel#ToolCardArrow {
+    font-size: 20px;
+    color: $TEXT_DIM;
+    background: transparent;
+}
+
+/* ═══════════ 首页 · 电脑信息卡 ═══════════ */
+QLabel#HomeSectionTitle {
+    font-size: 15px;
+    font-weight: bold;
+    color: $TEXT;
+}
+
+QLabel#HomeSectionNote {
+    font-size: 10.5px;
+    color: $TEXT_DIM;
+}
+
+QLabel#InfoCardTitle {
+    font-size: 12px;
+    font-weight: bold;
+    color: $TEXT_MUTED;
+}
+
+QLabel#InfoTag {
+    font-size: 10px;
+    font-weight: bold;
+    color: $ACCENT_TEXT;
+    background-color: $ACCENT_SOFT;
+    border-radius: 8px;
+    padding: 1px 7px;
+}
+
+QLabel#InfoValue {
+    font-size: 16px;
+    font-weight: bold;
+    color: $TEXT;
+}
+
+QLabel#InfoSub {
+    font-size: 11.5px;
+    color: $TEXT_MUTED;
+}
+
+QLabel#InfoMeta {
+    font-size: 10.5px;
+    color: $TEXT_DIM;
+}
+
+QPushButton#SecondaryButton {
+    background-color: transparent;
+    border: 1px solid $BORDER;
+    border-radius: $R_BTN;
+    color: $TEXT_MUTED;
+    padding: 6px 16px;
+    font-size: $FS_SMALL;
+    min-height: 20px;
+}
+
+QPushButton#SecondaryButton:hover {
+    background-color: $BG_CARD_HOVER;
+    color: $TEXT;
+}
+
+/* ═══════════ 无边框对话框 ═══════════ */
+QDialog#FramelessDialog {
+    background-color: transparent;
+    border: none;
+}
+
+QFrame#DialogSurface {
+    /* 第 201 轮：圆角 24px（对齐 PureTune）；底色由 core/glass.py 的 glass_qss 按档位覆盖 */
+    background-color: $DIALOG_SOLID;
+    border: none;
+    border-radius: 24px;
+}
+
+QWidget#DialogTitleBar {
+    background-color: transparent;
+    border: none;
+}
+
+QLabel#DialogBarTitle {
+    color: $TEXT_MUTED;
+    font-size: $FS_SMALL;
+    font-weight: bold;
+}
+
+QPushButton#DialogClose {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    color: $TEXT_MUTED;
+    font-size: $FS_BODY;
+    padding: 0;
+    min-height: 0;
+}
+
+QPushButton#DialogClose:hover {
+    background-color: $DANGER;
+    color: $DANGER_ON;
+}
+
+QPushButton#DialogClose:pressed {
+    background-color: $DANGER;
+    color: $DANGER_ON;
+}
+
+QScrollArea#DialogScroll,
+QScrollArea#DialogScroll > QWidget > QWidget {
+    background: transparent;
+    border: none;
+}
+
+QFrame#DialogFooter {
+    background-color: transparent;
+    border: none;
+}
+
+QLabel#CardHeading {
+    color: $TEXT;
+    font-size: $FS_SMALL;
+    font-weight: bold;
+}
+
+QLabel#SettingRowTitle {
+    /* 第 205 轮：设置行左列标题（PureTune 式行布局） */
+    color: $TEXT;
+    font-size: $FS_BODY;
+    font-weight: bold;
+}
+
+QLabel#CardSubHeading {
+    color: $TEXT_MUTED;
+    font-size: $FS_SMALL;
+    font-weight: bold;
+}
+
+QFrame#CardRule {
+    /* 两端淡出的柔分隔：不画 1px 实线 */
+    background-color: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+        stop:0 rgba(0,0,0,0), stop:0.18 $DIVIDER, stop:0.82 $DIVIDER, stop:1 rgba(0,0,0,0));
+    border: none;
+    max-height: 1px;
+}
+
+QLabel#FieldLabel {
+    color: $TEXT_MUTED;
+    font-size: $FS_SMALL;
+    padding-top: 7px;
+}
+
+QLabel#FieldLabel[role="inline"] {
+    padding-top: 0;
+}
+
+QLabel#FieldSuffix {
+    color: $TEXT_DIM;
+    font-size: $FS_SMALL;
+}
+
+QFrame#CardInset {
+    background-color: $BG_INPUT;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INNER;
+}
+
+QListWidget#RecoveryList::item {
+    padding: 3px 8px;
+}
+
+QListWidget#ChoiceList {
+    background-color: $BG_INPUT;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INNER;
+    outline: 0;
+    padding: 4px;
+}
+
+QListWidget#ChoiceList::item {
+    border-radius: 8px;
+    padding: 0 10px;
+    color: $TEXT;
+}
+
+QListWidget#ChoiceList::item:hover {
+    background-color: $BG_CARD_HOVER;
+}
+
+QListWidget#ChoiceList::item:selected {
+    background-color: $ACCENT_SOFT;
+    color: $ACCENT_TEXT;
+}
+
+QLabel#AdviceText[role="hint"] {
+    color: $TEXT_DIM;
+}
+
+/* ═══════════ 列表行内删除按钮（自动化动作列表） ═══════════ */
+QPushButton#RowDeleteBtn {
+    background: transparent;
+    border: none;
+    color: $TEXT_DIM;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 0;
+    padding-bottom: 2px;
+    border-radius: 13px;
+}
+
+QPushButton#RowDeleteBtn:hover {
+    background: $DANGER;
+    color: $DANGER_ON;
+}
+
+/* ═══════════ 优化项详情信息卡 ═══════════ */
+QFrame#InfoCard {
+    background-color: $BG_INPUT;
+    border: 1px solid $BORDER_SOFT;
+    border-radius: $R_INNER;
+}
