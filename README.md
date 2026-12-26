@@ -136,4 +136,4 @@ main.py      应用入口
 
 ---
 
-<p align="center"><sub>作者：小雨 · <a href="https://github.com/Yuuu1019">@Yuuu1019</a></sub></p>
+<p align="center"><sub>作者：小雨 · <a href="https://github.com/Yuuu1019">@Yuuu1019</a> · 最后更新：2026-12-26</sub></p>
